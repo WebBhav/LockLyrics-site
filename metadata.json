@@ -1,0 +1,6 @@
+{
+  "name": "LockLyrics",
+  "description": "Word-by-word, synced lyrics shown over your Android lock screen, for any music app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

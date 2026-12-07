@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LockLyrics: lyrics on your Android lock screen</title>
+  <meta name="description" content="Word-by-word, synced lyrics shown over your Android lock screen for any music app. Free, private, and open source for Android 8 or later.">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="canonical" href="https://YOUR-SITE.netlify.app/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0c'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%23e8a54b' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M22 25v-4a10 10 0 0 1 20 0v4' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='17' y='30' width='30' height='4' rx='2' fill='%23e8a54b'/%3E%3Crect x='21' y='39' width='22' height='3.5' rx='1.75' fill='%23ffffff' fill-opacity='.78'/%3E%3Crect x='25' y='47' width='14' height='3' rx='1.5' fill='%23ffffff' fill-opacity='.42'/%3E%3C/svg%3E">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LockLyrics">
+  <meta property="og:title" content="LockLyrics: lyrics on your Android lock screen">
+  <meta property="og:description" content="Every word of the song, right on time, whatever music app you use. Free and open source for Android.">
+  <meta property="og:url" content="https://YOUR-SITE.netlify.app/">
+  <meta property="og:image" content="https://YOUR-SITE.netlify.app/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LockLyrics displaying synced word-by-word lyrics on an Android lock screen">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LockLyrics: lyrics on your Android lock screen">
+  <meta name="twitter:description" content="Every word of the song, right on time, whatever music app you use. Free and open source for Android.">
+  <meta name="twitter:image" content="https://YOUR-SITE.netlify.app/assets/og.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LockLyrics",
+    "operatingSystem": "Android 8.0 or later",
+    "applicationCategory": "MusicApplication",
+    "description": "Word-by-word, synced lyrics shown over the Android lock screen for any music app.",
+    "url": "https://YOUR-SITE.netlify.app/",
+    "downloadUrl": "https://github.com/WebBhav/LockLyrics/releases/latest/download/app-debug.apk",
+    "softwareRequirements": "Android 8.0+",
+    "author": {
+      "@type": "Person",
+      "name": "Vaibhav Singhal",
+      "url": "https://vaibhav-singhal.netlify.app/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="LockLyrics home">
+        <svg class="brand-icon" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0b0b0c"/>
+          <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#e8a54b" stroke-opacity=".55" stroke-width="2"/>
+          <path d="M22 25v-4a10 10 0 0 1 20 0v4" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+          <rect x="17" y="30" width="30" height="4.2" rx="2.1" fill="#e8a54b"/>
+          <rect x="21" y="39" width="22" height="3.6" rx="1.8" fill="#ffffff" fill-opacity=".8"/>
+          <rect x="25" y="47" width="14" height="3.2" rx="1.6" fill="#ffffff" fill-opacity=".42"/>
+        </svg>
+        <span>LockLyrics</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary">
+        <a class="topbar-link" href="#highlights">Features</a>
+        <a class="topbar-link" href="#faq">FAQ</a>
+      </nav>
+
+      <a class="topbar-cta" href="https://github.com/WebBhav/LockLyrics/releases/latest/download/app-debug.apk" data-download>Download</a>
+
+      <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero -->
+    <section class="hero dark-section" id="top" data-stage aria-label="LockLyrics overview">
+      <div class="hero-stage">
+        <div class="hero-grid">
+          <div class="hero-intro">
+            <div class="hero-headline-block">
+              <h1 class="hero-wordmark sing" aria-label="LockLyrics">
+                <span class="sing-word sing-i0">Lock</span><span class="sing-word sing-i1">Lyrics</span>
+              </h1>
+              <p class="hero-tagline sing">
+                <span class="sing-word sing-i2">Lyrics,</span>
+                <span class="sing-word sing-i3"><em>on your lock screen.</em></span>
+              </p>
+            </div>
+            <p class="lede">Every word of the song, right on time, whatever music app you use.</p>
+          </div>
+
+          <div class="hero-phone-wrap">
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="screen">
+                  <video id="demo-video" src="assets/demo.mp4" muted loop playsinline preload="auto" poster="assets/poster.jpg" width="540" height="1200" aria-label="LockLyrics playing synced word-by-word lyrics over an Android lock screen"></video>
+                  <img class="screen-poster" src="assets/poster.jpg" alt="LockLyrics displaying synced word-by-word lyrics over an Android lock screen" width="540" height="1200" hidden>
+                  <div class="phone-fallback" hidden>
+                    <strong>LockLyrics demo</strong>
+                    <span>Synced lyrics with warm edge glow on Android.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="eq-pill" aria-hidden="true">
+              <span class="eq">
+                <span></span><span></span><span></span><span></span><span></span>
+              </span>
+              <span>Synced word by word</span>
+            </div>
+          </div>
+
+          <div class="hero-cta-block">
+            <div class="btn-row hero-actions">
+              <a class="btn btn-primary" href="https://github.com/WebBhav/LockLyrics/releases/latest/download/app-debug.apk" data-download>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.523 15.341a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m-11.046 0a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m11.372-5.534 1.839-3.186a.38.38 0 0 0-.14-.52.38.38 0 0 0-.52.14l-1.862 3.226A11.4 11.4 0 0 0 12 8.21c-1.89 0-3.663.457-5.166 1.257L4.972 6.241a.38.38 0 0 0-.52-.14.38.38 0 0 0-.14.52l1.839 3.186C3.092 11.484 1 14.58 1 18.21h22c0-3.63-2.092-6.726-5.151-8.403"/>
+                </svg>
+                <span>Download for Android</span>
+              </a>
+              <a class="btn btn-ghost" href="#highlights">See how it works</a>
+            </div>
+
+            <p class="hero-meta">Free. Open source. Android 8 or later.</p>
+          </div>
+        </div>
+
+        <div class="hero-scroll-cue" aria-hidden="true">
+          <span>Scroll</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12l7 7 7-7"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Meet Section -->
+    <section class="meet" id="meet" aria-labelledby="meet-title">
+      <div class="wrap">
+        <div class="meet-head reveal">
+          <svg class="app-icon-80" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="LockLyrics app icon">
+            <rect width="80" height="80" rx="20" fill="#0b0b0c"/>
+            <rect x="1.5" y="1.5" width="77" height="77" rx="18.5" fill="none" stroke="#e8a54b" stroke-opacity=".5" stroke-width="2"/>
+            <path d="M27.5 31v-5a12.5 12.5 0 0 1 25 0v5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            <rect x="21" y="38" width="38" height="5" rx="2.5" fill="#e8a54b"/>
+            <rect x="26" y="49" width="28" height="4.4" rx="2.2" fill="#ffffff" fill-opacity=".82"/>
+            <rect x="31" y="59" width="18" height="3.8" rx="1.9" fill="#ffffff" fill-opacity=".42"/>
+          </svg>
+
+          <h2 class="section-h2" id="meet-title">LockLyrics.</h2>
+          <p class="serif-line">Lyrics, on your lock screen.</p>
+          <p class="lede">Start a song in any player, lock your phone, and watch each word arrive on cue. Nothing to sign into, nothing to pay for.</p>
+
+          <div class="btn-row">
+            <a class="btn btn-primary" href="https://github.com/WebBhav/LockLyrics/releases/latest/download/app-debug.apk" data-download>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.523 15.341a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m-11.046 0a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m11.372-5.534 1.839-3.186a.38.38 0 0 0-.14-.52.38.38 0 0 0-.52.14l-1.862 3.226A11.4 11.4 0 0 0 12 8.21c-1.89 0-3.663.457-5.166 1.257L4.972 6.241a.38.38 0 0 0-.52-.14.38.38 0 0 0-.14.52l1.839 3.186C3.092 11.484 1 14.58 1 18.21h22c0-3.63-2.092-6.726-5.151-8.403"/>
+              </svg>
+              <span>Download for Android</span>
+            </a>
+            <a class="btn btn-ghost" href="#highlights">See how it works</a>
+          </div>
+        </div>
+
+        <div class="landscape-stage reveal">
+          <div class="phone phone-landscape">
+            <div class="screen">
+              <img src="assets/screenshot-landscape.jpg" alt="LockLyrics in landscape mode showing the clock on the left and synced lyrics on the right" width="2400" height="1080" loading="lazy" data-fallback>
+              <div class="media-placeholder" hidden>
+                <strong>Landscape lock screen</strong>
+                <span>Clock on the left, word-by-word lyrics on the right.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Good to know -->
+    <section class="facts" id="facts" aria-labelledby="facts-title">
+      <div class="wrap">
+        <div class="reveal">
+          <p class="eyebrow">At a glance</p>
+          <h2 class="section-h2" id="facts-title">Good to <em>know.</em></h2>
+        </div>
+
+        <div class="facts-grid">
+          <article class="fact-card reveal">
+            <svg class="fact-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="3" width="16" height="24" rx="3.5"/>
+              <line x1="13" y1="23" x2="17" y2="23"/>
+            </svg>
+            <p><strong>Android 8 or later.</strong> Built and tested on Android 13.</p>
+          </article>
+
+          <article class="fact-card reveal">
+            <svg class="fact-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 22V8l13-2.5V19"/>
+              <circle cx="8" cy="22" r="3"/>
+              <circle cx="21" cy="19" r="3"/>
+            </svg>
+            <p><strong>Any music app.</strong> It reads what your player already shares with Android, so you don't sign in to anything.</p>
+          </article>
+
+          <article class="fact-card reveal">
+            <svg class="fact-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="15" cy="15" r="11"/>
+              <path d="M10.5 15.5l3 3 6-6.5"/>
+            </svg>
+            <p><strong>Free.</strong> No ads, no account.</p>
+          </article>
+
+          <article class="fact-card reveal">
+            <svg class="fact-icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3.5l9 3.5v7.2c0 5.6-3.7 10.4-9 12.3-5.3-1.9-9-6.7-9-12.3V7l9-3.5z"/>
+              <path d="M12 15l2.2 2.2 4-4.2"/>
+            </svg>
+            <p><strong>Private.</strong> The only thing it sends out is the song title and artist, to look up the lyrics.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. The highlights -->
+    <section class="highlights" id="highlights" aria-labelledby="highlights-title">
+      <div class="wrap">
+        <div class="highlights-head reveal">
+          <div>
+            <p class="eyebrow">Feature reel</p>
+            <h2 class="section-h2" id="highlights-title">The <em>highlights.</em></h2>
+          </div>
+
+          <div class="reel-controls" aria-label="Scroll highlights">
+            <button type="button" class="circle-btn" data-reel="prev" aria-label="Previous highlight">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="circle-btn" data-reel="next" aria-label="Next highlight">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reel" role="region" aria-label="LockLyrics feature highlights">
+        <button type="button" class="reel-card" data-open-world="0">
+          <div class="reel-media reel-media-portrait">
+            <img src="assets/poster.jpg" alt="Word flow in 3D depth on the Android lock screen" width="540" height="1200" loading="lazy" data-fallback>
+            <div class="media-placeholder" hidden><strong>Word flow</strong><span>3D synced words on the lock screen.</span></div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Word flow.</strong> Several words at once, flying in from far away in 3D.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="1">
+          <div class="reel-media">
+            <div class="art art-lock" data-art="lock" aria-hidden="true">
+              <span class="art-date">Sun 6 Dec</span>
+              <span class="art-clock">7:37</span>
+              <div class="art-stack">
+                <span>she make</span>
+                <span>Everywhere</span>
+                <span>hottie</span>
+              </div>
+            </div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Lock screen.</strong> Lyrics over the lock screen, and the screen stays awake while the music plays.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="2">
+          <div class="reel-media">
+            <div class="art art-edge" data-art="edge" aria-hidden="true">
+              <span class="art-edge-label">Edge glow</span>
+            </div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Edge glow.</strong> A line of light travelling round the edge of the screen.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="3">
+          <div class="reel-media">
+            <img src="assets/screenshot-controls.jpg" alt="Tap-to-control overlay with play, pause, skip, seek, and lyric timing controls" width="2400" height="1080" loading="lazy" data-fallback>
+            <div class="media-placeholder" hidden><strong>Tap to control</strong><span>Play, pause, skip, seek, and shift timing.</span></div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Tap to control.</strong> Play, pause, skip, seek and shift the timing from the lock screen.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="4">
+          <div class="reel-media">
+            <div class="art art-timing" data-art="timing" aria-hidden="true">
+              <span class="art-date">Lyric timing &middot; Saved for this song</span>
+              <div class="art-timing-bar">
+                <span class="art-timing-chip">-0.5s</span>
+                <span class="art-timing-val">+0.3s</span>
+                <span class="art-timing-chip">+0.5s</span>
+              </div>
+            </div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Timing, per song.</strong> Fix one song's lyrics without touching the rest.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="5">
+          <div class="reel-media">
+            <img src="assets/screenshot-landscape.jpg" alt="Landscape mode showing clock on the left and synced lyrics on the right" width="2400" height="1080" loading="lazy" data-fallback>
+            <div class="media-placeholder" hidden><strong>Landscape</strong><span>Clock on the left, lyrics on the right.</span></div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Landscape.</strong> The clock on the left, the lyrics on the right.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="6">
+          <div class="reel-media">
+            <div class="art art-apps" data-art="apps" aria-hidden="true">
+              <div class="art-app-row"><span>Streaming player</span><span class="art-toggle is-on"></span></div>
+              <div class="art-app-row"><span>Local music</span><span class="art-toggle is-on"></span></div>
+              <div class="art-app-row"><span>Podcasts</span><span class="art-toggle"></span></div>
+            </div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Your music apps.</strong> Choose which players it follows.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="7">
+          <div class="reel-media">
+            <div class="art art-clean" data-art="clean" aria-hidden="true">
+              <span class="art-clean-raw">[Chorus] (Ooh, yeah) ♪</span>
+              <span class="art-clean-out">Every word, nothing extra.</span>
+            </div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Clean words.</strong> Brackets, tags and stray symbols are removed.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. Everything LockLyrics does -->
+    <section class="everything dark-section" id="everything" aria-labelledby="everything-title">
+      <div class="wrap">
+        <div class="everything-head reveal">
+          <div>
+            <p class="eyebrow">Built for daily listening</p>
+            <h2 class="section-h2" id="everything-title">Everything LockLyrics <em>does.</em></h2>
+          </div>
+          <button type="button" class="btn btn-ghost" data-open-world="0">Walk through all 8 highlights</button>
+        </div>
+
+        <div class="everything-grid">
+          <article class="spec-card reveal">
+            <h3>Lyrics</h3>
+            <ul class="spec-list">
+              <li>Word-by-word synced display.</li>
+              <li>A second lyrics source when the first has nothing.</li>
+              <li>Saved on your phone for next time.</li>
+            </ul>
+          </article>
+
+          <article class="spec-card reveal">
+            <h3>Controls</h3>
+            <ul class="spec-list">
+              <li>Play and pause, previous and next track.</li>
+              <li>A seek slider plus minus and plus 10 seconds.</li>
+              <li>Jump directly by lyric line.</li>
+            </ul>
+          </article>
+
+          <article class="spec-card reveal">
+            <h3>Lock screen</h3>
+            <ul class="spec-list">
+              <li>Opens cleanly over the keyguard.</li>
+              <li>Travelling edge glow you can turn off anytime.</li>
+              <li>Landscape layout and an always-readable clock.</li>
+            </ul>
+          </article>
+
+          <article class="spec-card spec-card-wide reveal">
+            <h3>Reliability</h3>
+            <ul class="spec-list">
+              <li>An allowlist of music apps so spoken audio stays out of the way.</li>
+              <li>Battery optimisation tips tailored to each phone maker.</li>
+              <li>A built-in crash report card you can copy in one tap.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Questions & answers -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="faq-grid">
+          <div class="faq-head reveal">
+            <p class="eyebrow">Support</p>
+            <h2 class="section-h2" id="faq-title">Questions &amp; <em>answers.</em></h2>
+            <p class="lede">Still wondering? Open an issue on GitHub.</p>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="https://github.com/WebBhav/LockLyrics/issues" target="_blank" rel="noopener">GitHub</a>
+              <a class="btn btn-ghost" href="install.html">Install guide</a>
+            </div>
+          </div>
+
+          <div class="faq-list reveal">
+            <details class="faq-item">
+              <summary><span>Which music apps does it work with?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Any app that publishes standard Android media controls. If a player does not show up right away, open LockLyrics and check the allowed apps list.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Which phones does it support?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Any phone running Android 8.0 or later. LockLyrics is built and tested on Android 13.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Is it free?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Yes. LockLyrics is free and open source, with no ads, no subscriptions, and no account required.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Why does it ask for Notification Access?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Notification Access is how Android lets an app read the now-playing media information from your music player. Nothing else is read from your notifications.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Where do the lyrics come from?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>LockLyrics checks LRCLIB, an open public lyrics library, and then tries a second source if nothing comes back. Some songs have no synced lyrics available, and the app tells you plainly.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Why are lyrics sometimes early or late?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Different album masters or edits can differ by a second or two. Tap the lock screen to open the controls panel and adjust the timing for that song alone. Your offset stays saved for next time.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Why can't I seek on some songs?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Seeking depends on the music app allowing external seek commands through Android's media controls. Most players support it, though live streams or restricted tiers may turn it off.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Does it drain battery?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>The lock-screen view and lighting effects only run while music is actively playing. There is also an Off switch for the edge glow whenever you want a simpler screen.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Why does Android say "App not installed"?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Uninstall the older build first, then install the new file. Test builds can be signed with a different key, and Android blocks installing over a mismatched signature.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>How do I uninstall it?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Press and hold the LockLyrics icon on your phone and choose Uninstall, or open Settings, Apps, LockLyrics, and tap Uninstall. All cached lyrics and settings are removed with the app.</p></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Get LockLyrics -->
+    <section class="get" id="download" aria-labelledby="get-title">
+      <div class="wrap">
+        <div class="get-box reveal">
+          <svg class="app-icon-104" viewBox="0 0 104 104" width="104" height="104" role="img" aria-label="LockLyrics app icon">
+            <rect width="104" height="104" rx="26" fill="#0b0b0c"/>
+            <rect x="2" y="2" width="100" height="100" rx="24" fill="none" stroke="#e8a54b" stroke-opacity=".5" stroke-width="2.5"/>
+            <path d="M36 40v-6.5a16 16 0 0 1 32 0V40" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <rect x="27" y="49" width="50" height="6.5" rx="3.25" fill="#e8a54b"/>
+            <rect x="34" y="63" width="36" height="5.6" rx="2.8" fill="#ffffff" fill-opacity=".82"/>
+            <rect x="41" y="76" width="22" height="4.8" rx="2.4" fill="#ffffff" fill-opacity=".42"/>
+          </svg>
+
+          <h2 class="section-h2" id="get-title">Every song, <em>on your lock screen.</em></h2>
+          <p class="lede">Free, open source, yours to keep.</p>
+
+          <div class="btn-row get-actions">
+            <a class="btn btn-primary" href="https://github.com/WebBhav/LockLyrics/releases/latest/download/app-debug.apk" data-download>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.523 15.341a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m-11.046 0a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m11.372-5.534 1.839-3.186a.38.38 0 0 0-.14-.52.38.38 0 0 0-.52.14l-1.862 3.226A11.4 11.4 0 0 0 12 8.21c-1.89 0-3.663.457-5.166 1.257L4.972 6.241a.38.38 0 0 0-.52-.14.38.38 0 0 0-.14.52l1.839 3.186C3.092 11.484 1 14.58 1 18.21h22c0-3.63-2.092-6.726-5.151-8.403"/>
+              </svg>
+              <span>Download for Android</span>
+            </a>
+          </div>
+
+          <p class="get-note">Version, size and what's new are on <a href="https://github.com/WebBhav/LockLyrics/releases/latest" target="_blank" rel="noopener">GitHub</a>.</p>
+          <p class="fine">Requires Android 8.0 or later &middot; Direct APK install &middot; <a class="fine-link" href="install.html">Read the install guide</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="wrap">
+      <div class="footer-top">
+        <nav class="footer-pills" aria-label="Footer links">
+          <a class="footer-pill" href="index.html">Home</a>
+          <a class="footer-pill" href="install.html">Install guide</a>
+          <a class="footer-pill" href="index.html#faq">Questions</a>
+          <a class="footer-pill" href="privacy.html">Privacy</a>
+          <a class="footer-pill" href="https://github.com/WebBhav/LockLyrics" target="_blank" rel="noopener">GitHub</a>
+          <a class="footer-pill" href="https://github.com/WebBhav/LockLyrics/releases/latest" target="_blank" rel="noopener">Releases</a>
+        </nav>
+        <p class="footer-copy">&copy; 2026 LockLyrics. Made by <a class="footer-credit" href="https://vaibhav-singhal.netlify.app/" target="_blank" rel="noopener">Vaibhav Singhal</a>.</p>
+      </div>
+    </div>
+
+    <div class="footer-wordmark-wrap" aria-hidden="true">
+      <span class="footer-wordmark">LockLyrics</span>
+    </div>
+  </footer>
+
+  <!-- Mobile Side Drawer -->
+  <div class="drawer-backdrop" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="drawer dark-section">
+      <div class="drawer-head">
+        <button type="button" class="drawer-close" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <nav class="drawer-nav" aria-label="Mobile navigation">
+        <a class="drawer-link" href="#highlights">Features</a>
+        <a class="drawer-link" href="#meet">How it works</a>
+        <a class="drawer-link" href="install.html">Install guide</a>
+        <a class="drawer-link" href="#faq">FAQ</a>
+        <a class="drawer-link" href="privacy.html">Privacy</a>
+        <a class="drawer-link" href="https://github.com/WebBhav/LockLyrics" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="drawer-foot">
+        <a class="btn btn-primary drawer-cta" href="https://github.com/WebBhav/LockLyrics/releases/latest/download/app-debug.apk" data-download>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.523 15.341a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m-11.046 0a.92.92 0 0 1-.918-.918c0-.508.41-.918.918-.918s.918.41.918.918a.92.92 0 0 1-.918.918m11.372-5.534 1.839-3.186a.38.38 0 0 0-.14-.52.38.38 0 0 0-.52.14l-1.862 3.226A11.4 11.4 0 0 0 12 8.21c-1.89 0-3.663.457-5.166 1.257L4.972 6.241a.38.38 0 0 0-.52-.14.38.38 0 0 0-.14.52l1.839 3.186C3.092 11.484 1 14.58 1 18.21h22c0-3.63-2.092-6.726-5.151-8.403"/>
+          </svg>
+          <span>Download for Android</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- World Feature Carousel Overlay -->
+  <div class="world" id="world-overlay" role="dialog" aria-modal="true" aria-labelledby="world-title" hidden>
+    <div class="world-bar">
+      <span class="world-counter" aria-live="polite">01 / 08</span>
+      <button type="button" class="world-back">Back</button>
+    </div>
+
+    <div class="world-body">
+      <div class="world-stage">
+        <div class="world-media"></div>
+        <div class="world-copy">
+          <h2 class="world-title" id="world-title">Word flow.</h2>
+          <p class="world-serif"></p>
+          <ul class="world-bullets"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="world-nav">
+      <span class="fine world-hint">Use arrow keys or buttons to browse</span>
+      <div class="world-nav-btns">
+        <button type="button" class="circle-btn" data-world="prev" aria-label="Previous feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="circle-btn" data-world="next" aria-label="Next feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop Download Bottom Sheet -->
+  <div class="sheet-backdrop" id="desktop-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="sheet-title">Open this page on your Android phone</h2>
+        <button type="button" class="sheet-close" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="sheet-desc">LockLyrics is an Android app. Send this link to your phone to download and install the APK directly.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-primary sheet-btn" data-action="copy">Copy link</button>
+        <button type="button" class="btn btn-ghost sheet-btn" data-action="share" hidden>Share</button>
+        <a class="btn btn-ghost sheet-btn" data-action="email" href="mailto:?subject=LockLyrics%20for%20Android">Email to myself</a>
+      </div>
+      <p class="sheet-foot">Inspecting from a computer? View the latest build on <a data-action="releases" href="https://github.com/WebBhav/LockLyrics/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+    </div>
+  </div>
+
+  <!-- Android Install Toast -->
+  <div class="toast" id="android-toast" role="status" aria-live="polite">
+    <p>Open the file to install. <a href="install.html">See the install guide</a> if Android blocks it.</p>
+    <button type="button" class="toast-close" aria-label="Dismiss notice">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+</body>
+</html>
