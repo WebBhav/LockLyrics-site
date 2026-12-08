@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APK_URL = 'https://github.com/WebBhav/LockLyrics/releases/latest/download/app-debug.apk';
+  const APK_URL = 'https://github.com/WebBhav/LockLyrics/releases/latest/download/LockLyrics-Stable.apk';
   const RELEASES_URL = 'https://github.com/WebBhav/LockLyrics/releases/latest';
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -594,7 +594,7 @@
     }
   }
 
-  // Update iOS buttons immediately so nothing implies an iOS download
+  // Sync all download links from APK_URL, or disable them on iOS
   if (isIOS) {
     downloadTriggers.forEach((btn) => {
       if (btn.classList.contains('topbar-cta')) {
@@ -604,6 +604,10 @@
       }
       btn.setAttribute('aria-disabled', 'true');
       btn.removeAttribute('href');
+    });
+  } else {
+    downloadTriggers.forEach((btn) => {
+      btn.setAttribute('href', APK_URL);
     });
   }
 

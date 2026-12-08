@@ -19,7 +19,7 @@
   --serif: "Instrument Serif", Georgia, ui-serif, serif;
 
   --header-h: 56px;
-  --header-gap: 12px;
+  --header-gap: 28px;
   --max: 1200px;
   --gutter: clamp(20px, 5vw, 72px);
   --section-pad: clamp(96px, 11vw, 160px);
@@ -62,7 +62,7 @@ body {
 }
 
 [id] {
-  scroll-margin-top: calc(var(--header-h) + 28px);
+  scroll-margin-top: calc(var(--header-gap) + var(--header-h) + 20px);
 }
 
 #top {
@@ -515,7 +515,7 @@ h1 em, h2 em, h3 em {
   bottom: 0;
   width: min(86vw, 360px);
   height: 100%;
-  padding: max(18px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px));
+  padding: calc(env(safe-area-inset-top, 0px) + var(--header-gap) + (var(--header-h) - 44px) / 2) 24px max(24px, env(safe-area-inset-bottom, 0px));
   background: rgba(11, 11, 12, .92);
   color: #ffffff;
   backdrop-filter: blur(22px) saturate(1.5);
@@ -765,7 +765,7 @@ h1 em, h2 em, h3 em {
 }
 
 .phone {
-  --w: min(78vw, 310px, calc(max(260px, 100svh - 230px) * 9 / 20));
+  --w: min(78vw, 310px, calc(max(260px, 100svh - var(--header-gap) - var(--header-h) - 162px) * 9 / 20));
   display: inline-block;
   padding: calc(var(--w) * 0.024);
   border-radius: calc(var(--w) * 0.118 + var(--w) * 0.024);
@@ -1585,7 +1585,7 @@ h1 em, h2 em, h3 em {
 
 .faq-head {
   position: sticky;
-  top: 104px;
+  top: calc(env(safe-area-inset-top, 0px) + var(--header-gap) + var(--header-h) + 20px);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -1961,7 +1961,7 @@ h1 em, h2 em, h3 em {
 
 /* Subpages (install.html, privacy.html, 404.html) */
 .subpage-main {
-  padding-top: 136px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-gap) + var(--header-h) + 52px);
   padding-bottom: var(--section-pad);
   background: var(--page);
   min-height: calc(100svh - 240px);
@@ -2077,7 +2077,7 @@ h1 em, h2 em, h3 em {
   min-height: calc(100svh - 240px);
   display: flex;
   align-items: center;
-  padding: 120px var(--gutter) 80px;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--header-gap) + var(--header-h) + 36px) var(--gutter) 80px;
   background: var(--ink);
   color: #ffffff;
 }
@@ -2122,7 +2122,7 @@ h1 em, h2 em, h3 em {
     column-gap: 28px;
   }
   .hero .phone {
-    --w: min(34vw, 260px, calc(max(260px, 100svh - 230px) * 9 / 20));
+    --w: min(34vw, 260px, calc(max(260px, 100svh - var(--header-gap) - var(--header-h) - 162px) * 9 / 20));
   }
 }
 
@@ -2142,6 +2142,9 @@ h1 em, h2 em, h3 em {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --header-gap: 16px;
+  }
   .topbar-inner {
     height: var(--header-h);
     padding: 0 6px 0 14px;
