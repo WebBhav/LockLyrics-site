@@ -4,6 +4,13 @@
   const APK_URL = 'https://github.com/WebBhav/LockLyrics/releases/latest/download/LockLyrics-Stable.apk';
   const RELEASES_URL = 'https://github.com/WebBhav/LockLyrics/releases/latest';
 
+  function track(name, params) {
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(Object.assign({ event: name }, params || {}));
+    } catch (e) {}
+  }
+
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const docEl = document.documentElement;
   docEl.classList.add('has-js');
@@ -124,6 +131,14 @@
     }
 
     demoVideo.addEventListener('error', showPosterFallback);
+
+    let demoPlayedTracked = false;
+    demoVideo.addEventListener('playing', () => {
+      if (!demoPlayedTracked) {
+        demoPlayedTracked = true;
+        track('demo_video_play');
+      }
+    });
 
     // Restart slightly before EOF so browsers do not pause to flush/re-seek on loop wrap
     let isInView = false;
@@ -258,6 +273,7 @@
       requestAnimationFrame(() => {
         drawerBackdrop.classList.add('is-open');
         syncScrollLock();
+        track('menu_open');
         if (drawerClose) drawerClose.focus();
       });
     };
@@ -493,6 +509,7 @@
     const openWorld = (idx, trigger) => {
       lastTrigger = trigger || document.activeElement;
       renderSlide(idx);
+      track('feature_card_open', { title: WORLD_SLIDES[currentIdx].title });
       world.hidden = false;
       requestAnimationFrame(() => {
         world.classList.add('is-open');
@@ -546,6 +563,13 @@
   document.querySelectorAll('.faq-item').forEach((details) => {
     const summary = details.querySelector('summary');
     const content = details.querySelector('.faq-answer');
+    const qLabel = summary && (summary.querySelector('span') || summary);
+    details.addEventListener('toggle', () => {
+      if (details.open) {
+        const qText = qLabel ? qLabel.textContent.trim().slice(0, 60) : '';
+        track('faq_open', { question: qText });
+      }
+    });
     if (!summary || !content || prefersReduced) return;
 
     let anim = null;
@@ -630,12 +654,16 @@
       const subject = encodeURIComponent('LockLyrics for Android');
       const body = encodeURIComponent('Open this link on your Android phone to download LockLyrics:\n\n' + currentUrl());
       emailLink.href = 'mailto:?subject=' + subject + '&body=' + body;
+      emailLink.addEventListener('click', () => {
+        track('email_link_click');
+      });
     }
 
     if (shareBtn) {
       if (typeof navigator.share === 'function') {
         shareBtn.hidden = false;
         shareBtn.addEventListener('click', () => {
+          track('share_click');
           navigator.share({
             title: 'LockLyrics',
             text: 'Word-by-word synced lyrics on your Android lock screen.',
@@ -649,6 +677,7 @@
 
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
+        track('copy_link');
         const url = currentUrl();
         const markCopied = () => {
           copyBtn.textContent = 'Link copied';
@@ -681,6 +710,7 @@
     openSheet = (trigger) => {
       lastDownloadBtn = trigger || document.activeElement;
       sheetBackdrop.hidden = false;
+      track('desktop_sheet_open');
       requestAnimationFrame(() => {
         sheetBackdrop.classList.add('is-open');
         syncScrollLock();
@@ -703,8 +733,21 @@
     });
   }
 
+  const getDownloadLocation = (btn) => {
+    if (btn.closest('.topbar')) return 'header';
+    if (btn.closest('.drawer')) return 'drawer';
+    if (btn.closest('.sheet')) return 'sheet';
+    if (btn.closest('.hero')) return 'hero';
+    if (btn.closest('.steps-list') || /\/install(?:\.html)?$/.test(window.location.pathname)) return 'install_page';
+    return 'get_section';
+  };
+
+  const platform = isIOS ? 'ios' : (isAndroid ? 'android' : 'desktop');
+
   downloadTriggers.forEach((btn) => {
     btn.addEventListener('click', (e) => {
+      const location = getDownloadLocation(btn);
+      track('download_click', { location: location, platform: platform });
       if (isIOS) {
         e.preventDefault();
         return;
@@ -715,6 +758,7 @@
       }
       if (isAndroid) {
         e.preventDefault();
+        track('apk_download_started', { location: location });
         const a = document.createElement('a');
         a.href = APK_URL;
         a.rel = 'noopener';
@@ -727,5 +771,22 @@
         if (openSheet) openSheet(openedFromDrawer && menuToggle ? menuToggle : btn);
       }
     });
+  });
+
+  document.addEventListener('click', (e) => {
+    const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link || link.hasAttribute('data-download')) return;
+    const href = link.getAttribute('href') || '';
+    let destination = '';
+    if (/^https?:\/\/github\.com\/WebBhav\/LockLyrics\/releases\b/i.test(href)) {
+      destination = 'releases';
+    } else if (/^https?:\/\/github\.com\/WebBhav\/LockLyrics\b/i.test(href)) {
+      destination = 'github';
+    } else if (/^https?:\/\/vaibhav-singhal\.netlify\.app\b/i.test(href)) {
+      destination = 'portfolio';
+    }
+    if (destination) {
+      track('outbound_click', { destination: destination });
+    }
   });
 })();
