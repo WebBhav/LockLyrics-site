@@ -52,29 +52,32 @@
 
   let closeDrawer = null;
 
-  /* ---------- Hero desktop-only sticky choreography (drives phone transform only) ---------- */
+  /* ---------- Hero sticky choreography (Word flow <-> Constellation theme, desktop & mobile) ---------- */
   const hero = document.querySelector('.hero[data-stage]');
+  const topbar = document.querySelector('.topbar');
+  let heroTheme = 'word_flow';
+  let setHeroTheme = null;
+
+  const syncTopbarTheme = () => {
+    if (!topbar) return;
+    const isStar = Boolean(
+      hero &&
+      hero.classList.contains('is-staged') &&
+      heroTheme === 'constellation' &&
+      hero.getBoundingClientRect().bottom > 80 &&
+      hero.getBoundingClientRect().top <= 120
+    );
+    topbar.classList.toggle('is-constellation', isStar);
+  };
+
   if (hero && !prefersReduced) {
     let tickingHero = false;
 
     const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-    const clearHeroVars = () => {
-      hero.style.removeProperty('--phone-s');
-      hero.style.removeProperty('--phone-y');
-      hero.style.removeProperty('--cue-o');
-    };
-
     const renderHero = () => {
       tickingHero = false;
-      if (mobileMq.matches) {
-        if (hero.classList.contains('is-staged')) {
-          hero.classList.remove('is-staged');
-          clearHeroVars();
-        }
-        return;
-      }
       if (!hero.classList.contains('is-staged')) {
         hero.classList.add('is-staged');
       }
@@ -83,100 +86,714 @@
       const total = hero.offsetHeight - window.innerHeight;
       const p = total > 0 ? clamp01(-rect.top / total) : 1;
 
-      const phoneT = easeOut(clamp01(p / 0.56));
-      const phoneScale = 0.9 + 0.1 * phoneT;
-      const phoneY = 24 * (1 - phoneT);
+      const phoneT = easeOut(clamp01(p / 0.42));
+      const phoneScale = (mobileMq.matches ? 0.94 : 0.92) + (mobileMq.matches ? 0.06 : 0.08) * phoneT;
+      const phoneY = (mobileMq.matches ? 12 : 20) * (1 - phoneT);
       const cueO = clamp01(1 - p / 0.14) * 0.72;
 
       hero.style.setProperty('--phone-s', phoneScale.toFixed(4));
       hero.style.setProperty('--phone-y', phoneY.toFixed(1) + 'px');
       hero.style.setProperty('--cue-o', cueO.toFixed(3));
+
+      // Switch theme with hysteresis so hovering near the midpoint never flickers
+      if (setHeroTheme) {
+        if (heroTheme === 'word_flow' && p >= 0.45) {
+          setHeroTheme('constellation');
+        } else if (heroTheme === 'constellation' && p < 0.38) {
+          setHeroTheme('word_flow');
+        }
+      }
+      syncTopbarTheme();
     };
 
     const onHeroScroll = () => {
-      if (mobileMq.matches || tickingHero) return;
+      if (tickingHero) return;
       tickingHero = true;
       requestAnimationFrame(renderHero);
     };
 
     window.addEventListener('scroll', onHeroScroll, { passive: true });
     window.addEventListener('resize', renderHero, { passive: true });
-    if (typeof mobileMq.addEventListener === 'function') {
-      mobileMq.addEventListener('change', renderHero);
-    }
     renderHero();
   }
 
-  /* ---------- Demo video lazy play / pause & gapless loop ---------- */
-  const demoVideo = document.getElementById('demo-video');
-  if (demoVideo) {
-    const screen = demoVideo.parentElement;
-    const posterImg = screen && screen.querySelector('.screen-poster');
-    const textFallback = screen && screen.querySelector('.phone-fallback');
+  /* ---------- Seamless video playback module (<video data-autoplay>) ---------- */
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const saveData = Boolean(conn && conn.saveData);
+  const autoplayAllowed = !prefersReduced && !saveData;
+  const tplDesktopMq = window.matchMedia('(min-width: 900px)');
+  const MAX_CONCURRENT_VIDEOS = 2;
 
-    const showPosterFallback = () => {
-      demoVideo.hidden = true;
-      if (posterImg) {
-        posterImg.hidden = false;
-      } else if (textFallback) {
-        textFallback.hidden = false;
-      }
+  const videoStates = new Map();
+  const managedVideos = Array.from(document.querySelectorAll('video[data-autoplay]'));
+  let demoPlayedTracked = false;
+
+  const isVideoInActiveMode = (video) => {
+    if (video.closest('.tpl-desktop')) return tplDesktopMq.matches;
+    if (video.closest('.tpl-mobile')) return !tplDesktopMq.matches;
+    return true;
+  };
+
+  const getVideoUI = (video) => {
+    const host = video.parentElement;
+    return {
+      host,
+      poster: host && host.querySelector('.screen-poster'),
+      textFallback: host && host.querySelector('.phone-fallback'),
+      playBtn: host && host.querySelector('.video-play-btn')
     };
+  };
 
-    if (posterImg) {
-      posterImg.addEventListener('error', () => {
-        posterImg.hidden = true;
+  const ensureLoaded = (video) => {
+    const st = videoStates.get(video);
+    if (!st || st.loaded || st.failed) return;
+    const src = video.getAttribute('data-src');
+    if (!src) return;
+    st.loaded = true;
+    video.preload = 'auto';
+    video.src = src;
+    try { video.load(); } catch (e) {}
+  };
+
+  const showPlayButton = (video, show) => {
+    const { playBtn } = getVideoUI(video);
+    if (playBtn) playBtn.hidden = !show;
+  };
+
+  const updatePlayback = () => {
+    const pageHidden = document.hidden;
+    const candidates = [];
+
+    managedVideos.forEach((video) => {
+      const st = videoStates.get(video);
+      if (!st) return;
+
+      if (st.failed || !isVideoInActiveMode(video) || pageHidden) {
+        if (!video.paused) video.pause();
+        return;
+      }
+
+      if (st.manualPlay) {
+        if (st.ratio >= 0.1) {
+          candidates.push({ video, st, score: st.ratio + 10 });
+        } else if (!video.paused) {
+          video.pause();
+          st.manualPlay = false;
+        }
+        return;
+      }
+
+      if (!autoplayAllowed) {
+        if (!video.paused) video.pause();
+        if (!st.isRecordVideo && st.ratio >= 0.1) showPlayButton(video, true);
+        return;
+      }
+
+      if (st.controllerBlocked) {
+        if (!video.paused) video.pause();
+        return;
+      }
+
+      // Play when >= 40% visible, keep playing down to 10%, pause below 10%
+      if (st.ratio >= 0.4 || (st.wasPlaying && st.ratio >= 0.1)) {
+        candidates.push({ video, st, score: st.ratio });
+      } else if (st.ratio < 0.1) {
+        st.wasPlaying = false;
+        if (!video.paused) video.pause();
+      }
+    });
+
+    candidates.sort((a, b) => b.score - a.score);
+    const allowedSet = new Set(candidates.slice(0, MAX_CONCURRENT_VIDEOS).map((c) => c.video));
+
+    managedVideos.forEach((video) => {
+      const st = videoStates.get(video);
+      if (!st || st.failed) return;
+      if (allowedSet.has(video)) {
+        ensureLoaded(video);
+        if (st.isRecordVideo && !st.recordReady) return;
+        st.wasPlaying = true;
+        if (video.paused && !st.playRejected) {
+          const p = video.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              st.playRejected = false;
+              if (!st.isRecordVideo) {
+                const { poster } = getVideoUI(video);
+                if (poster) poster.hidden = true;
+              }
+              showPlayButton(video, false);
+            }).catch((err) => {
+              // Ignore AbortError when pause() interrupts an in-flight play()
+              if (err && err.name === 'AbortError') return;
+              st.playRejected = true;
+              st.wasPlaying = false;
+              if (!st.isRecordVideo) {
+                const { poster } = getVideoUI(video);
+                if (poster) poster.hidden = false;
+                showPlayButton(video, true);
+              }
+            });
+          }
+        }
+      } else {
+        st.wasPlaying = false;
+        if (!video.paused) video.pause();
+      }
+    });
+  };
+
+  managedVideos.forEach((video) => {
+    const isRecordVideo = video.hasAttribute('data-record-video');
+    const st = {
+      loaded: false,
+      failed: false,
+      recordReady: false,
+      ratio: 0,
+      near: false,
+      wasPlaying: false,
+      playRejected: false,
+      manualPlay: false,
+      controllerBlocked: Boolean(
+        video.closest('.tpl-desktop') ||
+        video.closest('.tpl-mobile') ||
+        video.closest('.hero-constellation-layer')
+      ),
+      isRecordVideo
+    };
+    videoStates.set(video, st);
+
+    const { host, poster, textFallback, playBtn } = getVideoUI(video);
+
+    if (poster) {
+      poster.addEventListener('error', () => {
+        poster.hidden = true;
         if (textFallback) textFallback.hidden = false;
       });
     }
 
-    demoVideo.addEventListener('error', showPosterFallback);
+    video.addEventListener('error', () => {
+      st.failed = true;
+      st.recordReady = false;
+      video.hidden = true;
+      if (isRecordVideo) {
+        if (host) host.classList.remove('has-record-video');
+        showPlayButton(video, false);
+      } else if (poster) {
+        poster.hidden = false;
+        showPlayButton(video, false);
+      } else if (textFallback) {
+        textFallback.hidden = false;
+        showPlayButton(video, false);
+      }
+    });
 
-    let demoPlayedTracked = false;
-    demoVideo.addEventListener('playing', () => {
-      if (!demoPlayedTracked) {
+    if (isRecordVideo) {
+      video.addEventListener('loadeddata', () => {
+        if (st.failed) return;
+        st.recordReady = true;
+        video.hidden = false;
+        if (host) host.classList.add('has-record-video');
+        updatePlayback();
+      });
+    }
+
+    video.addEventListener('playing', () => {
+      if (st.failed) return;
+      if (isRecordVideo) {
+        st.recordReady = true;
+        video.hidden = false;
+        if (host) host.classList.add('has-record-video');
+      } else if (poster) {
+        // Never allow poster img to remain stuck over a playing video
+        poster.hidden = true;
+      }
+      st.playRejected = false;
+      showPlayButton(video, false);
+      if (video.id === 'demo-video' && !demoPlayedTracked) {
         demoPlayedTracked = true;
         track('demo_video_play');
       }
     });
 
-    // Restart slightly before EOF so browsers do not pause to flush/re-seek on loop wrap
-    let isInView = false;
-    demoVideo.loop = true;
-    demoVideo.addEventListener('timeupdate', () => {
-      if (!isInView || prefersReduced) return;
-      const d = demoVideo.duration;
-      if (Number.isFinite(d) && d > 1 && demoVideo.currentTime >= d - 0.08) {
-        demoVideo.currentTime = 0;
-        if (demoVideo.paused) {
-          const p = demoVideo.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        st.playRejected = false;
+        st.manualPlay = true;
+        st.controllerBlocked = false;
+        ensureLoaded(video);
+        if (poster) poster.hidden = true;
+        const p = video.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            showPlayButton(video, false);
+          }).catch(() => {
+            st.manualPlay = false;
+            if (poster) poster.hidden = false;
+            showPlayButton(video, true);
+          });
         }
+      });
+    }
+
+    if (!autoplayAllowed && !isRecordVideo) {
+      if (poster) poster.hidden = false;
+      showPlayButton(video, true);
+    }
+  });
+
+  if (managedVideos.length && 'IntersectionObserver' in window) {
+    // Lazy-load videos within 150% of viewport height
+    const loadObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        const st = videoStates.get(video);
+        if (!st || st.failed) return;
+        st.near = entry.isIntersecting;
+        if (entry.isIntersecting && isVideoInActiveMode(video)) {
+          ensureLoaded(video);
+        }
+      });
+    }, { rootMargin: '150% 0px 150% 0px', threshold: 0 });
+
+    // Track visibility ratio for play (>= 40%) / pause (< 10%)
+    const playObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        const st = videoStates.get(video);
+        if (!st) return;
+        st.ratio = entry.isIntersecting ? entry.intersectionRatio : 0;
+      });
+      updatePlayback();
+    }, { threshold: [0, 0.1, 0.4, 0.75, 1] });
+
+    managedVideos.forEach((video) => {
+      loadObserver.observe(video);
+      playObserver.observe(video);
+    });
+  }
+
+  document.addEventListener('visibilitychange', updatePlayback);
+  const syncActiveVideos = () => {
+    managedVideos.forEach((video) => {
+      const st = videoStates.get(video);
+      if (st && st.near && isVideoInActiveMode(video)) ensureLoaded(video);
+    });
+    updatePlayback();
+  };
+  if (typeof tplDesktopMq.addEventListener === 'function') {
+    tplDesktopMq.addEventListener('change', syncActiveVideos);
+  }
+  if (typeof mobileMq.addEventListener === 'function') {
+    mobileMq.addEventListener('change', syncActiveVideos);
+  }
+
+  const startVideoAndWait = (video, maxWaitMs) => {
+    return new Promise((resolve) => {
+      const st = video && videoStates.get(video);
+      if (!video || !st || st.failed || !autoplayAllowed) {
+        resolve();
+        return;
+      }
+      if (st.isRecordVideo && !st.recordReady) {
+        resolve();
+        return;
+      }
+      st.controllerBlocked = false;
+      st.playRejected = false;
+      ensureLoaded(video);
+
+      if (!video.paused && video.readyState >= 3) {
+        resolve();
+        return;
+      }
+
+      let settled = false;
+      let timer = null;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        video.removeEventListener('playing', done);
+        video.removeEventListener('error', done);
+        resolve();
+      };
+
+      video.addEventListener('playing', done, { once: true });
+      video.addEventListener('error', done, { once: true });
+      timer = setTimeout(done, maxWaitMs);
+
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          if (err && err.name === 'AbortError') {
+            done();
+            return;
+          }
+          st.playRejected = true;
+          if (!st.isRecordVideo) {
+            const { poster } = getVideoUI(video);
+            if (poster) poster.hidden = false;
+            showPlayButton(video, true);
+          }
+          done();
+        });
       }
     });
-    demoVideo.addEventListener('ended', () => {
-      if (!isInView || prefersReduced) return;
-      demoVideo.currentTime = 0;
-      const p = demoVideo.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    });
+  };
 
-    if (!prefersReduced && 'IntersectionObserver' in window) {
-      const vidObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          isInView = entry.isIntersecting;
-          if (isInView && !demoVideo.hidden) {
-            const playPromise = demoVideo.play();
-            if (playPromise && typeof playPromise.catch === 'function') {
-              playPromise.catch(() => {});
+  /* ---------- Hero Word flow <-> Constellation crossfade ---------- */
+  if (hero) {
+    const wfLayer = hero.querySelector('[data-hero-layer="word_flow"]');
+    const starLayer = hero.querySelector('[data-hero-layer="constellation"]');
+    const wfVideo = document.getElementById('demo-video');
+    const starVideo = document.getElementById('hero-constellation-video');
+    const wfCopy = hero.querySelector('.hero-copy-wordflow');
+    const starCopy = hero.querySelector('.hero-copy-constellation');
+    let heroFadeToken = 0;
+
+    setHeroTheme = (nextTheme) => {
+      if (nextTheme === heroTheme) return;
+      heroTheme = nextTheme;
+      const isStar = nextTheme === 'constellation';
+      const nextLayer = isStar ? starLayer : wfLayer;
+      const prevLayer = isStar ? wfLayer : starLayer;
+      const nextVideo = isStar ? starVideo : wfVideo;
+      const prevVideo = isStar ? wfVideo : starVideo;
+      const token = ++heroFadeToken;
+
+      hero.classList.toggle('is-constellation', isStar);
+      if (wfCopy) wfCopy.setAttribute('aria-hidden', isStar ? 'true' : 'false');
+      if (starCopy) starCopy.setAttribute('aria-hidden', isStar ? 'false' : 'true');
+      syncTopbarTheme();
+
+      if (!nextLayer || !prevLayer) return;
+
+      if (prefersReduced || !hero.classList.contains('is-staged')) {
+        prevLayer.classList.remove('is-active', 'is-leaving');
+        nextLayer.classList.remove('is-leaving');
+        nextLayer.classList.add('is-active');
+        const prevSt = prevVideo && videoStates.get(prevVideo);
+        const nextSt = nextVideo && videoStates.get(nextVideo);
+        if (prevSt) prevSt.controllerBlocked = true;
+        if (nextSt) nextSt.controllerBlocked = false;
+        if (prevVideo && !prevVideo.paused) prevVideo.pause();
+        updatePlayback();
+        return;
+      }
+
+      // Immediately unblock nextVideo and ensure poster img isn't covering it
+      const nextSt = nextVideo && videoStates.get(nextVideo);
+      if (nextSt) {
+        nextSt.controllerBlocked = false;
+        nextSt.playRejected = false;
+      }
+      if (nextVideo) {
+        const { poster } = getVideoUI(nextVideo);
+        if (poster) poster.hidden = true;
+      }
+
+      startVideoAndWait(nextVideo, 600).then(() => {
+        if (token !== heroFadeToken) return;
+        prevLayer.classList.remove('is-active');
+        prevLayer.classList.add('is-leaving');
+        nextLayer.classList.remove('is-leaving');
+        nextLayer.classList.add('is-active');
+        updatePlayback();
+
+        setTimeout(() => {
+          if (token !== heroFadeToken) return;
+          prevLayer.classList.remove('is-leaving');
+          const prevSt = prevVideo && videoStates.get(prevVideo);
+          if (prevSt) prevSt.controllerBlocked = true;
+          // Pause without resetting currentTime so scrolling back resumes seamlessly
+          if (prevVideo && !prevVideo.paused) prevVideo.pause();
+        }, 450);
+      });
+    };
+  }
+
+  /* ---------- Templates Showcase (Desktop IO stack + Mobile carousel) ---------- */
+  const templatesSection = document.getElementById('templates');
+  if (templatesSection) {
+    const TPL_KEYS = ['word_flow', 'constellation', 'record_card'];
+    const TPL_COPY = [
+      'Word flow. Words fly in from far away, in 3D, right on the beat. Works with any lyrics.',
+      'Constellation. Every word lights a star, and each line draws itself into a constellation. Needs word-timed lyrics.',
+      'Record card. A spinning record with the cover, title and progress. It appears by itself in long instrumental breaks, or keep it as your lock screen. Automatic in breaks.'
+    ];
+
+    let sectionInView = false;
+    let lastViewedTpl = '';
+    const recordView = (tpl) => {
+      if (tpl && tpl !== lastViewedTpl) {
+        lastViewedTpl = tpl;
+        track('template_view', { template: tpl });
+      }
+    };
+
+    // Desktop elements
+    const desktopSteps = Array.from(templatesSection.querySelectorAll('[data-tpl-step]'));
+    const desktopTriggers = Array.from(templatesSection.querySelectorAll('[data-tpl-trigger]'));
+    const desktopLayers = Array.from(templatesSection.querySelectorAll('[data-tpl-layer]'));
+    const liveEl = document.getElementById('tpl-live');
+    let desktopActive = 0;
+    let fadeToken = 0;
+
+    // Mobile elements
+    const carousel = templatesSection.querySelector('.tpl-carousel');
+    const mobileCards = Array.from(templatesSection.querySelectorAll('[data-tpl-card]'));
+    const mobileDots = Array.from(templatesSection.querySelectorAll('[data-tpl-dot]'));
+    let mobileActive = 0;
+
+    const syncRecordSpin = () => {
+      const canSpin = sectionInView && !prefersReduced && !document.hidden;
+      desktopLayers.forEach((layer) => {
+        const card = layer.querySelector('.record-card');
+        if (!card) return;
+        const active = tplDesktopMq.matches && layer.getAttribute('data-tpl-layer') === TPL_KEYS[desktopActive];
+        card.classList.toggle('is-spinning', canSpin && active);
+      });
+      mobileCards.forEach((cardEl) => {
+        const rec = cardEl.querySelector('.record-card');
+        if (!rec) return;
+        const idx = parseInt(cardEl.getAttribute('data-tpl-index'), 10);
+        const active = !tplDesktopMq.matches && idx === mobileActive;
+        rec.classList.toggle('is-spinning', canSpin && active);
+      });
+    };
+
+    const setDesktopActive = (nextIdx, method) => {
+      const idx = Math.max(0, Math.min(TPL_KEYS.length - 1, nextIdx));
+      const key = TPL_KEYS[idx];
+
+      desktopSteps.forEach((btn, i) => {
+        const isCurrent = i === idx;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      });
+      if (liveEl) liveEl.textContent = TPL_COPY[idx];
+
+      if (idx !== desktopActive) {
+        const prevIdx = desktopActive;
+        desktopActive = idx;
+        const nextLayer = desktopLayers[idx];
+        const prevLayer = desktopLayers[prevIdx];
+        const nextVideo = nextLayer && nextLayer.querySelector('video[data-autoplay]');
+        const prevVideo = prevLayer && prevLayer.querySelector('video[data-autoplay]');
+        const token = ++fadeToken;
+
+        // Pre-block all other inactive layers
+        desktopLayers.forEach((layer, i) => {
+          if (i !== idx && i !== prevIdx) {
+            layer.classList.remove('is-active', 'is-leaving');
+            const v = layer.querySelector('video[data-autoplay]');
+            const st = v && videoStates.get(v);
+            if (st) {
+              st.controllerBlocked = true;
+              if (!v.paused) v.pause();
             }
-          } else {
-            demoVideo.pause();
           }
         });
-      }, { threshold: 0.25 });
-      vidObserver.observe(demoVideo);
+
+        if (prefersReduced) {
+          desktopLayers.forEach((layer, i) => {
+            layer.classList.toggle('is-active', i === idx);
+            layer.classList.remove('is-leaving');
+            const v = layer.querySelector('video[data-autoplay]');
+            const st = v && videoStates.get(v);
+            if (st) st.controllerBlocked = i !== idx;
+            if (v && i !== idx && !v.paused) {
+              v.pause();
+              try { v.currentTime = 0; } catch (e) {}
+            }
+          });
+        } else {
+          startVideoAndWait(nextVideo, 600).then(() => {
+            if (token !== fadeToken) return;
+            if (prevLayer) {
+              prevLayer.classList.remove('is-active');
+              prevLayer.classList.add('is-leaving');
+            }
+            if (nextLayer) {
+              nextLayer.classList.remove('is-leaving');
+              nextLayer.classList.add('is-active');
+            }
+            updatePlayback();
+
+            setTimeout(() => {
+              if (token !== fadeToken) return;
+              if (prevLayer) prevLayer.classList.remove('is-leaving');
+              if (prevVideo) {
+                const prevSt = videoStates.get(prevVideo);
+                if (prevSt) prevSt.controllerBlocked = true;
+                prevVideo.pause();
+                try { prevVideo.currentTime = 0; } catch (e) {}
+              }
+            }, 450);
+          });
+        }
+
+        if (method) track('template_select', { template: key, method });
+      } else {
+        const curVideo = desktopLayers[idx] && desktopLayers[idx].querySelector('video[data-autoplay]');
+        const curSt = curVideo && videoStates.get(curVideo);
+        if (curSt) curSt.controllerBlocked = false;
+        desktopLayers.forEach((layer, i) => {
+          if (i !== idx) {
+            const v = layer.querySelector('video[data-autoplay]');
+            const st = v && videoStates.get(v);
+            if (st) st.controllerBlocked = true;
+          }
+        });
+        updatePlayback();
+      }
+
+      if (sectionInView && tplDesktopMq.matches) recordView(key);
+      syncRecordSpin();
+    };
+
+    const setMobileActive = (nextIdx, method) => {
+      const idx = Math.max(0, Math.min(TPL_KEYS.length - 1, nextIdx));
+      const changed = idx !== mobileActive;
+      mobileActive = idx;
+      const key = TPL_KEYS[idx];
+
+      mobileDots.forEach((dot, i) => {
+        const isCurrent = i === idx;
+        dot.classList.toggle('is-active', isCurrent);
+        dot.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      });
+
+      mobileCards.forEach((cardEl, i) => {
+        const v = cardEl.querySelector('video[data-autoplay]');
+        const st = v && videoStates.get(v);
+        if (st) st.controllerBlocked = i !== idx;
+      });
+
+      updatePlayback();
+      if (changed && method) track('template_select', { template: key, method });
+      if (sectionInView && !tplDesktopMq.matches) recordView(key);
+      syncRecordSpin();
+    };
+
+    // Desktop step clicks and ArrowUp/ArrowDown keys
+    desktopSteps.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        const trigger = desktopTriggers[i];
+        setDesktopActive(i, 'click');
+        if (trigger) {
+          trigger.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+        }
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowDown' ? 1 : -1;
+          const next = (i + dir + desktopSteps.length) % desktopSteps.length;
+          desktopSteps[next].focus();
+          setDesktopActive(next, 'key');
+          const trigger = desktopTriggers[next];
+          if (trigger) {
+            trigger.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+          }
+        }
+      });
+    });
+
+    // Mobile dot clicks
+    mobileDots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        setMobileActive(i, 'click');
+        const card = mobileCards[i];
+        if (card) {
+          card.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    });
+
+    // IntersectionObserver for section visibility
+    if ('IntersectionObserver' in window) {
+      const secObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          sectionInView = entry.isIntersecting;
+          if (sectionInView) {
+            const activeKey = tplDesktopMq.matches ? TPL_KEYS[desktopActive] : TPL_KEYS[mobileActive];
+            recordView(activeKey);
+          }
+          syncRecordSpin();
+        });
+      }, { threshold: 0.1 });
+      secObserver.observe(templatesSection);
+
+      // Desktop trigger IO (rootMargin "-45% 0px -45% 0px")
+      if (desktopTriggers.length) {
+        const triggerObserver = new IntersectionObserver((entries) => {
+          if (!tplDesktopMq.matches) return;
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = parseInt(entry.target.getAttribute('data-tpl-trigger'), 10);
+              if (Number.isFinite(idx) && idx !== desktopActive) {
+                setDesktopActive(idx, 'scroll');
+              }
+            }
+          });
+        }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+        desktopTriggers.forEach((t) => triggerObserver.observe(t));
+      }
+
+      // Mobile carousel IO so only centered card plays
+      if (carousel && mobileCards.length) {
+        const cardObserver = new IntersectionObserver((entries) => {
+          if (tplDesktopMq.matches) return;
+          let bestIdx = -1;
+          let bestRatio = 0;
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
+              bestRatio = entry.intersectionRatio;
+              bestIdx = parseInt(entry.target.getAttribute('data-tpl-index'), 10);
+            }
+          });
+          if (bestIdx >= 0 && bestRatio >= 0.6) {
+            setMobileActive(bestIdx, bestIdx !== mobileActive ? 'swipe' : undefined);
+          }
+        }, { root: carousel, threshold: [0.6, 0.85] });
+        mobileCards.forEach((c) => cardObserver.observe(c));
+      }
     }
+
+    document.addEventListener('visibilitychange', syncRecordSpin);
+    if (typeof tplDesktopMq.addEventListener === 'function') {
+      tplDesktopMq.addEventListener('change', () => {
+        if (tplDesktopMq.matches) setDesktopActive(desktopActive);
+        else setMobileActive(mobileActive);
+      });
+    }
+
+    // Initialize active controller state
+    if (tplDesktopMq.matches) setDesktopActive(0);
+    else setMobileActive(0);
+  }
+
+  // Pause Highlights reel record card spin when off screen
+  const reelRecordCard = document.querySelector('.reel-card [data-art="record"]');
+  if (reelRecordCard && !prefersReduced && 'IntersectionObserver' in window) {
+    let reelRecVisible = false;
+    const syncReelRec = () => {
+      reelRecordCard.classList.toggle('is-spinning', reelRecVisible && !document.hidden);
+    };
+    reelRecordCard.classList.remove('is-spinning');
+    const reelRecObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        reelRecVisible = entry.isIntersecting;
+      });
+      syncReelRec();
+    }, { threshold: 0.1 });
+    reelRecObs.observe(reelRecordCard);
+    document.addEventListener('visibilitychange', syncReelRec);
+  } else if (reelRecordCard && prefersReduced) {
+    reelRecordCard.classList.remove('is-spinning');
   }
 
   /* ---------- Scroll reveals ---------- */
@@ -450,6 +1067,26 @@
         'Caches fetched lyrics on your phone so repeat plays load instantly.'
       ],
       media: { type: 'art', id: 'clean' }
+    },
+    {
+      title: 'Constellation.',
+      serif: 'Every word lights a star.',
+      bullets: [
+        'Plots each word as a star and connects every line into a constellation.',
+        'Requires a lyrics source that provides word-level timing.',
+        'Falls back smoothly to Word flow and Record card when word timing is unavailable.'
+      ],
+      media: { type: 'img', src: 'assets/poster-constellation.jpg', alt: 'Constellation template drawing word-timed stars and connecting lines on the Android lock screen', width: 1080, height: 2400 }
+    },
+    {
+      title: 'Record card.',
+      serif: 'A spinning vinyl for the quiet moments.',
+      bullets: [
+        'Shows a spinning record with the cover, title and progress bar.',
+        'Appears automatically during long instrumental breaks.',
+        'Can also be kept as your lock-screen template anytime.'
+      ],
+      media: { type: 'art', id: 'record' }
     }
   ];
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script src="/js/gtm.js" async></script>
   <title>LockLyrics: lyrics on your Android lock screen</title>
-  <meta name="description" content="Word-by-word, synced lyrics shown over your Android lock screen for any music app. Free, private, and open source for Android 8 or later.">
+  <meta name="description" content="Three lock-screen templates — Word flow, Constellation and Record card — with synced lyrics for any Android music app. Free, private, and open source for Android 8 or later.">
   <meta name="theme-color" content="#0b0b0c">
   <link rel="canonical" href="https://locklyrics.netlify.app/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0c'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%23e8a54b' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M22 25v-4a10 10 0 0 1 20 0v4' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='17' y='30' width='30' height='4' rx='2' fill='%23e8a54b'/%3E%3Crect x='21' y='39' width='22' height='3.5' rx='1.75' fill='%23ffffff' fill-opacity='.78'/%3E%3Crect x='25' y='47' width='14' height='3' rx='1.5' fill='%23ffffff' fill-opacity='.42'/%3E%3C/svg%3E">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="LockLyrics">
   <meta property="og:title" content="LockLyrics: lyrics on your Android lock screen">
-  <meta property="og:description" content="Every word of the song, right on time, whatever music app you use. Free and open source for Android.">
+  <meta property="og:description" content="Three lock-screen templates — Word flow, Constellation and Record card — synced right on time, whatever music app you use. Free and open source for Android.">
   <meta property="og:url" content="https://locklyrics.netlify.app/">
   <meta property="og:image" content="https://locklyrics.netlify.app/assets/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -39,10 +39,18 @@
     "name": "LockLyrics",
     "operatingSystem": "Android 8.0 or later",
     "applicationCategory": "MusicApplication",
-    "description": "Word-by-word, synced lyrics shown over the Android lock screen for any music app.",
+    "description": "Word-by-word, synced lyrics shown over the Android lock screen for any music app, with three templates: Word flow, Constellation and Record card.",
     "url": "https://locklyrics.netlify.app/",
     "downloadUrl": "https://github.com/WebBhav/LockLyrics/releases/latest/download/LockLyrics-Stable.apk",
     "softwareRequirements": "Android 8.0+",
+    "featureList": [
+      "Three lock-screen templates: Word flow, Constellation and Record card",
+      "Word-by-word synced lyrics for any Android music app",
+      "Automatic Record card in long instrumental breaks",
+      "Travelling edge glow with Off switch",
+      "Tap-to-control playback and per-song lyric timing",
+      "Landscape mode with clock and lyrics"
+    ],
     "author": {
       "@type": "Person",
       "name": "Vaibhav Singhal",
@@ -75,6 +83,7 @@
       </a>
 
       <nav class="topbar-nav" aria-label="Primary">
+        <a class="topbar-link" href="#templates">Templates</a>
         <a class="topbar-link" href="#highlights">Features</a>
         <a class="topbar-link" href="#faq">FAQ</a>
       </nav>
@@ -91,29 +100,60 @@
     <!-- 1. Hero -->
     <section class="hero dark-section" id="top" data-stage aria-label="LockLyrics overview">
       <div class="hero-stage">
+        <div class="hero-constellation-bg" aria-hidden="true">
+          <span class="hero-stars"></span>
+        </div>
         <div class="hero-grid">
           <div class="hero-intro">
             <div class="hero-headline-block">
               <h1 class="hero-wordmark sing" aria-label="LockLyrics">
                 <span class="sing-word sing-i0">Lock</span><span class="sing-word sing-i1">Lyrics</span>
               </h1>
-              <p class="hero-tagline sing">
-                <span class="sing-word sing-i2">Lyrics,</span>
-                <span class="sing-word sing-i3"><em>on your lock screen.</em></span>
-              </p>
+              <div class="hero-copy-swap">
+                <div class="hero-copy-layer hero-copy-wordflow">
+                  <p class="hero-tagline sing">
+                    <span class="sing-word sing-i2">Lyrics,</span>
+                    <span class="sing-word sing-i3"><em>on your lock screen.</em></span>
+                  </p>
+                  <p class="lede">Every word of the song, right on time, whatever music app you use.</p>
+                </div>
+                <div class="hero-copy-layer hero-copy-constellation" aria-hidden="true">
+                  <p class="hero-tagline hero-tagline-star">
+                    <span>Every word,</span>
+                    <span><em>drawn in stars.</em></span>
+                  </p>
+                  <p class="lede">Every word lights a star, and each line draws itself into a constellation.</p>
+                </div>
+              </div>
             </div>
-            <p class="lede">Every word of the song, right on time, whatever music app you use.</p>
           </div>
 
           <div class="hero-phone-wrap">
             <div class="phone-stage">
               <div class="phone">
                 <div class="screen">
-                  <video id="demo-video" src="assets/demo.mp4" muted loop playsinline preload="auto" poster="assets/poster.jpg" width="540" height="1200" aria-label="LockLyrics playing synced word-by-word lyrics over an Android lock screen"></video>
-                  <img class="screen-poster" src="assets/poster.jpg" alt="LockLyrics displaying synced word-by-word lyrics over an Android lock screen" width="540" height="1200" hidden>
-                  <div class="phone-fallback" hidden>
-                    <strong>LockLyrics demo</strong>
-                    <span>Synced lyrics with warm edge glow on Android.</span>
+                  <div class="hero-media-layer is-active" data-hero-layer="word_flow">
+                    <video id="demo-video" data-autoplay data-src="assets/demo.mp4" muted loop playsinline preload="none" poster="assets/poster.jpg" width="540" height="1200" aria-label="LockLyrics playing synced word-by-word lyrics over an Android lock screen"></video>
+                    <img class="screen-poster" src="assets/poster.jpg" alt="LockLyrics displaying synced word-by-word lyrics over an Android lock screen" width="540" height="1200" hidden>
+                    <div class="phone-fallback" hidden>
+                      <strong>LockLyrics demo</strong>
+                      <span>Synced lyrics with warm edge glow on Android.</span>
+                    </div>
+                    <button type="button" class="video-play-btn" aria-label="Play demo video" hidden>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="hero-media-layer hero-constellation-layer" data-hero-layer="constellation">
+                    <video id="hero-constellation-video" data-autoplay data-src="assets/demo-constellation.mp4" muted loop playsinline preload="none" poster="assets/poster-constellation.jpg" width="540" height="1200" aria-label="LockLyrics playing Constellation word-timed lyrics over an Android lock screen"></video>
+                    <img class="screen-poster" src="assets/poster-constellation.jpg" alt="LockLyrics Constellation template drawing star-linked lyrics over an Android lock screen" width="1080" height="2400" hidden>
+                    <div class="phone-fallback" hidden>
+                      <strong>Constellation</strong>
+                      <span>Every word lights a star.</span>
+                    </div>
+                    <button type="button" class="video-play-btn" aria-label="Play Constellation demo video" hidden>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -123,7 +163,10 @@
               <span class="eq">
                 <span></span><span></span><span></span><span></span><span></span>
               </span>
-              <span>Synced word by word</span>
+              <span class="hero-eq-swap">
+                <span class="hero-eq-wordflow">Synced word by word</span>
+                <span class="hero-eq-constellation">Constellation mode</span>
+              </span>
             </div>
           </div>
 
@@ -151,7 +194,213 @@
       </div>
     </section>
 
-    <!-- 2. Meet Section -->
+    <!-- 2. Templates showcase -->
+    <section class="templates dark-section" id="templates" aria-labelledby="templates-title">
+      <!-- Desktop pinned scroll track (>= 900px with JS) -->
+      <div class="tpl-desktop">
+        <div class="tpl-track">
+          <div class="tpl-triggers" aria-hidden="true">
+            <div class="tpl-trigger" data-tpl-trigger="0"></div>
+            <div class="tpl-trigger" data-tpl-trigger="1"></div>
+            <div class="tpl-trigger" data-tpl-trigger="2"></div>
+          </div>
+
+          <div class="tpl-stage">
+            <div class="wrap tpl-grid">
+              <div class="tpl-copy">
+                <p class="eyebrow">Templates</p>
+                <h2 class="section-h2 tpl-heading" id="templates-title">Three ways to <em>see</em> a song.</h2>
+                <p class="lede">Swipe on your lock screen to switch. Pick one and it stays.</p>
+
+                <div class="tpl-steps" role="group" aria-label="Lock screen templates">
+                  <button type="button" class="tpl-step is-active" data-tpl-step="0" data-template="word_flow" aria-pressed="true">
+                    <span class="tpl-step-bar" aria-hidden="true"></span>
+                    <span class="tpl-step-num" aria-hidden="true">01</span>
+                    <span class="tpl-step-body">
+                      <span class="tpl-step-title">Word flow.</span>
+                      <span class="tpl-step-desc">Words fly in from far away, in 3D, right on the beat.</span>
+                      <span class="tpl-badge">Works with any lyrics</span>
+                    </span>
+                  </button>
+
+                  <button type="button" class="tpl-step" data-tpl-step="1" data-template="constellation" aria-pressed="false">
+                    <span class="tpl-step-bar" aria-hidden="true"></span>
+                    <span class="tpl-step-num" aria-hidden="true">02</span>
+                    <span class="tpl-step-body">
+                      <span class="tpl-step-title">Constellation.</span>
+                      <span class="tpl-step-desc">Every word lights a star, and each line draws itself into a constellation.</span>
+                      <span class="tpl-badge">Needs word-timed lyrics</span>
+                    </span>
+                  </button>
+
+                  <button type="button" class="tpl-step" data-tpl-step="2" data-template="record_card" aria-pressed="false">
+                    <span class="tpl-step-bar" aria-hidden="true"></span>
+                    <span class="tpl-step-num" aria-hidden="true">03</span>
+                    <span class="tpl-step-body">
+                      <span class="tpl-step-title">Record card.</span>
+                      <span class="tpl-step-desc">A spinning record with the cover, title and progress. It appears by itself in long instrumental breaks, or keep it as your lock screen.</span>
+                      <span class="tpl-badge">Automatic in breaks</span>
+                    </span>
+                  </button>
+                </div>
+
+                <p class="sr-only" id="tpl-live" aria-live="polite">Word flow. Words fly in from far away, in 3D, right on the beat. Works with any lyrics.</p>
+                <p class="tpl-note">Constellation needs a lyrics source with word timing. Without it, LockLyrics uses Word flow and the Record card.</p>
+              </div>
+
+              <div class="tpl-phone-col">
+                <div class="phone tpl-phone">
+                  <div class="screen">
+                    <div class="tpl-layer is-active" data-tpl-layer="word_flow">
+                      <video data-autoplay data-src="assets/demo.mp4" muted loop playsinline preload="none" poster="assets/poster.jpg" width="540" height="1200" aria-label="Word flow template playing synced 3D lyrics on the Android lock screen"></video>
+                      <img class="screen-poster" src="assets/poster.jpg" alt="Word flow template showing 3D synced lyrics" width="540" height="1200" hidden>
+                      <div class="phone-fallback" hidden>
+                        <strong>Word flow</strong>
+                        <span>Words fly in from far away, in 3D.</span>
+                      </div>
+                      <button type="button" class="video-play-btn" aria-label="Play Word flow preview" hidden>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                      </button>
+                    </div>
+
+                    <div class="tpl-layer" data-tpl-layer="constellation">
+                      <video data-autoplay data-src="assets/demo-constellation.mp4" muted loop playsinline preload="none" poster="assets/poster-constellation.jpg" width="540" height="1200" aria-label="Constellation template drawing word-timed stars and lines on the Android lock screen"></video>
+                      <img class="screen-poster" src="assets/poster-constellation.jpg" alt="Constellation template showing star-linked lyrics" width="540" height="1200" hidden>
+                      <div class="phone-fallback" hidden>
+                        <strong>Constellation</strong>
+                        <span>Every word lights a star.</span>
+                      </div>
+                      <button type="button" class="video-play-btn" aria-label="Play Constellation preview" hidden>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                      </button>
+                    </div>
+
+                    <div class="tpl-layer" data-tpl-layer="record_card">
+                      <div class="record-card">
+                        <div class="record-stage">
+                          <div class="record-disc" aria-hidden="true">
+                            <span class="record-label">
+                              <img src="assets/favicon.svg" alt="" width="36" height="36">
+                            </span>
+                          </div>
+                        </div>
+                        <div class="record-meta">
+                          <strong class="record-title">Midnight Drive</strong>
+                          <span class="record-artist">Vaibhav Singhal</span>
+                          <div class="record-progress" aria-hidden="true"><span class="record-progress-fill"></span></div>
+                        </div>
+                      </div>
+                      <video class="record-video" data-autoplay data-record-video data-src="assets/demo-record.mp4" muted loop playsinline preload="none" width="540" height="1200" aria-label="Record card template playing a spinning vinyl record on the Android lock screen" hidden></video>
+                      <button type="button" class="video-play-btn" aria-label="Play Record card preview" hidden>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile scroll-snap carousel (< 900px) & no-JS static cards -->
+      <div class="tpl-mobile">
+        <div class="wrap tpl-mobile-head">
+          <p class="eyebrow">Templates</p>
+          <h2 class="section-h2 tpl-heading">Three ways to <em>see</em> a song.</h2>
+          <p class="lede">Swipe on your lock screen to switch. Pick one and it stays.</p>
+        </div>
+
+        <div class="tpl-carousel" role="region" aria-label="Lock screen templates carousel">
+          <article class="tpl-card" data-tpl-card="word_flow" data-tpl-index="0">
+            <div class="phone tpl-card-phone">
+              <div class="screen">
+                <video data-autoplay data-src="assets/demo.mp4" muted loop playsinline preload="none" poster="assets/poster.jpg" width="540" height="1200" aria-label="Word flow template playing synced 3D lyrics on the Android lock screen"></video>
+                <img class="screen-poster" src="assets/poster.jpg" alt="Word flow template showing 3D synced lyrics" width="540" height="1200" hidden>
+                <div class="phone-fallback" hidden>
+                  <strong>Word flow</strong>
+                  <span>Words fly in from far away, in 3D.</span>
+                </div>
+                <button type="button" class="video-play-btn" aria-label="Play Word flow preview" hidden>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="tpl-card-copy">
+              <span class="tpl-step-num" aria-hidden="true">01</span>
+              <h3>Word flow.</h3>
+              <p>Words fly in from far away, in 3D, right on the beat.</p>
+              <span class="tpl-badge">Works with any lyrics</span>
+            </div>
+          </article>
+
+          <article class="tpl-card" data-tpl-card="constellation" data-tpl-index="1">
+            <div class="phone tpl-card-phone">
+              <div class="screen">
+                <video data-autoplay data-src="assets/demo-constellation.mp4" muted loop playsinline preload="none" poster="assets/poster-constellation.jpg" width="540" height="1200" aria-label="Constellation template drawing word-timed stars and lines on the Android lock screen"></video>
+                <img class="screen-poster" src="assets/poster-constellation.jpg" alt="Constellation template showing star-linked lyrics" width="540" height="1200" hidden>
+                <div class="phone-fallback" hidden>
+                  <strong>Constellation</strong>
+                  <span>Every word lights a star.</span>
+                </div>
+                <button type="button" class="video-play-btn" aria-label="Play Constellation preview" hidden>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="tpl-card-copy">
+              <span class="tpl-step-num" aria-hidden="true">02</span>
+              <h3>Constellation.</h3>
+              <p>Every word lights a star, and each line draws itself into a constellation.</p>
+              <span class="tpl-badge">Needs word-timed lyrics</span>
+            </div>
+          </article>
+
+          <article class="tpl-card" data-tpl-card="record_card" data-tpl-index="2">
+            <div class="phone tpl-card-phone">
+              <div class="screen">
+                <div class="record-card">
+                  <div class="record-stage">
+                    <div class="record-disc" aria-hidden="true">
+                      <span class="record-label">
+                        <img src="assets/favicon.svg" alt="" width="36" height="36">
+                      </span>
+                    </div>
+                  </div>
+                  <div class="record-meta">
+                    <strong class="record-title">Midnight Drive</strong>
+                    <span class="record-artist">Vaibhav Singhal</span>
+                    <div class="record-progress" aria-hidden="true"><span class="record-progress-fill"></span></div>
+                  </div>
+                </div>
+                <video class="record-video" data-autoplay data-record-video data-src="assets/demo-record.mp4" muted loop playsinline preload="none" width="540" height="1200" aria-label="Record card template playing a spinning vinyl record on the Android lock screen" hidden></video>
+                <button type="button" class="video-play-btn" aria-label="Play Record card preview" hidden>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="tpl-card-copy">
+              <span class="tpl-step-num" aria-hidden="true">03</span>
+              <h3>Record card.</h3>
+              <p>A spinning record with the cover, title and progress. It appears by itself in long instrumental breaks, or keep it as your lock screen.</p>
+              <span class="tpl-badge">Automatic in breaks</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="tpl-dots" role="tablist" aria-label="Template slides">
+          <button type="button" class="tpl-dot is-active" data-tpl-dot="0" aria-label="Word flow" aria-pressed="true"></button>
+          <button type="button" class="tpl-dot" data-tpl-dot="1" aria-label="Constellation" aria-pressed="false"></button>
+          <button type="button" class="tpl-dot" data-tpl-dot="2" aria-label="Record card" aria-pressed="false"></button>
+        </div>
+
+        <div class="wrap">
+          <p class="tpl-note tpl-note-mobile">Constellation needs a lyrics source with word timing. Without it, LockLyrics uses Word flow and the Record card.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Meet Section -->
     <section class="meet" id="meet" aria-labelledby="meet-title">
       <div class="wrap">
         <div class="meet-head reveal">
@@ -167,6 +416,7 @@
           <h2 class="section-h2" id="meet-title">LockLyrics.</h2>
           <p class="serif-line">Lyrics, on your lock screen.</p>
           <p class="lede">Start a song in any player, lock your phone, and watch each word arrive on cue. Nothing to sign into, nothing to pay for.</p>
+          <p class="meet-templates-line">Three templates. One lock screen.</p>
 
           <div class="btn-row">
             <a class="btn btn-primary" href="https://github.com/WebBhav/LockLyrics/releases/latest/download/LockLyrics-Stable.apk" data-download>
@@ -266,6 +516,38 @@
           </div>
           <div class="reel-caption">
             <p><strong>Word flow.</strong> Several words at once, flying in from far away in 3D.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="8">
+          <div class="reel-media reel-media-portrait">
+            <img src="assets/poster-constellation.jpg" alt="Constellation template drawing word-timed stars and connecting lines on the Android lock screen" width="1080" height="2400" loading="lazy" data-fallback>
+            <div class="media-placeholder" hidden><strong>Constellation</strong><span>Every word lights a star.</span></div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Constellation.</strong> Every word lights a star, and each line draws itself into a constellation.</p>
+            <span class="reel-more">Details &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" class="reel-card" data-open-world="9">
+          <div class="reel-media">
+            <div class="record-card record-card-compact is-spinning" data-art="record" aria-hidden="true">
+              <div class="record-disc">
+                <span class="record-label">
+                  <img src="assets/favicon.svg" alt="" width="28" height="28">
+                </span>
+              </div>
+              <div class="record-meta">
+                <strong class="record-title">Midnight Drive</strong>
+                <span class="record-artist">Vaibhav Singhal</span>
+                <div class="record-progress"><span class="record-progress-fill"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="reel-caption">
+            <p><strong>Record card.</strong> A spinning record with the cover, title and progress for instrumental breaks.</p>
             <span class="reel-more">Details &rarr;</span>
           </div>
         </button>
@@ -376,7 +658,7 @@
             <p class="eyebrow">Built for daily listening</p>
             <h2 class="section-h2" id="everything-title">Everything LockLyrics <em>does.</em></h2>
           </div>
-          <button type="button" class="btn btn-ghost" data-open-world="0">Walk through all 8 highlights</button>
+          <button type="button" class="btn btn-ghost" data-open-world="0">Walk through all 10 highlights</button>
         </div>
 
         <div class="everything-grid">
@@ -401,6 +683,8 @@
           <article class="spec-card reveal">
             <h3>Lock screen</h3>
             <ul class="spec-list">
+              <li>Three templates: Word flow, Constellation and Record card.</li>
+              <li>A record card that appears in long instrumental breaks.</li>
               <li>Opens cleanly over the keyguard.</li>
               <li>Travelling edge glow you can turn off anytime.</li>
               <li>Landscape layout and an always-readable clock.</li>
@@ -434,6 +718,21 @@
           </div>
 
           <div class="faq-list reveal">
+            <details class="faq-item">
+              <summary><span>What are the three templates?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Word flow flies words in from far away in 3D, Constellation lights a star for every word and draws lines between them, and Record card shows a spinning vinyl record with the cover, title and progress bar.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>Why don't I see the Constellation?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Constellation needs lyrics with word timing. When a song does not have word-timed lyrics available, LockLyrics uses Word flow and the Record card instead.</p></div>
+            </details>
+
+            <details class="faq-item">
+              <summary><span>How do I switch templates?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>Swipe left or right on the lock screen to switch templates. Your choice is remembered.</p></div>
+            </details>
+
             <details class="faq-item">
               <summary><span>Which music apps does it work with?</span><span class="faq-plus" aria-hidden="true"></span></summary>
               <div class="faq-answer"><p>Any app that publishes standard Android media controls. If a player does not show up right away, open LockLyrics and check the allowed apps list.</p></div>
@@ -550,6 +849,7 @@
         </button>
       </div>
       <nav class="drawer-nav" aria-label="Mobile navigation">
+        <a class="drawer-link" href="#templates">Templates</a>
         <a class="drawer-link" href="#highlights">Features</a>
         <a class="drawer-link" href="#meet">How it works</a>
         <a class="drawer-link" href="install.html">Install guide</a>
@@ -571,7 +871,7 @@
   <!-- World Feature Carousel Overlay -->
   <div class="world" id="world-overlay" role="dialog" aria-modal="true" aria-labelledby="world-title" hidden>
     <div class="world-bar">
-      <span class="world-counter" aria-live="polite">01 / 08</span>
+      <span class="world-counter" aria-live="polite">01 / 10</span>
       <button type="button" class="world-back">Back</button>
     </div>
 
