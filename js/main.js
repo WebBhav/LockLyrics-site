@@ -26,6 +26,46 @@
   const isAndroid = forceAndroid || (/Android/i.test(ua) && !isIOS);
 
   const mobileMq = window.matchMedia('(max-width: 760px)');
+  const isMobileLayout = mobileMq.matches;
+
+  /* ---------- Mobile-only scroll throttling ---------- */
+  const SCROLL_DELAY = 130;  // ms between hero scroll updates on mobile
+  const SCROLL_SETTLE = 160; // ms after scrolling stops before video playback re-syncs
+
+  // Leading + trailing throttle: runs immediately on first call, then at most
+  // once per `wait` ms with the latest args. Returns `fn` unchanged when wait <= 0.
+  const scrollThrottle = (fn, wait) => {
+    if (wait <= 0) return fn;
+    let timer = null;
+    let lastArgs = null;
+    let lastThis = null;
+    let hasTrailing = false;
+
+    const invoke = () => {
+      if (!hasTrailing) {
+        timer = null;
+        return;
+      }
+      const args = lastArgs;
+      const ctx = lastThis;
+      hasTrailing = false;
+      lastArgs = null;
+      lastThis = null;
+      timer = setTimeout(invoke, wait);
+      fn.apply(ctx, args);
+    };
+
+    return function () {
+      if (timer === null) {
+        timer = setTimeout(invoke, wait);
+        fn.apply(this, arguments);
+      } else {
+        hasTrailing = true;
+        lastArgs = arguments;
+        lastThis = this;
+      }
+    };
+  };
 
   /* ---------- Media fallbacks ---------- */
   document.querySelectorAll('img[data-fallback]').forEach((img) => {
@@ -112,7 +152,9 @@
       requestAnimationFrame(renderHero);
     };
 
-    window.addEventListener('scroll', onHeroScroll, { passive: true });
+    const throttledHeroScroll = scrollThrottle(onHeroScroll, isMobileLayout ? SCROLL_DELAY : 0);
+
+    window.addEventListener('scroll', throttledHeroScroll, { passive: true });
     window.addEventListener('resize', renderHero, { passive: true });
     renderHero();
   }
@@ -127,6 +169,7 @@
   const videoStates = new Map();
   const managedVideos = Array.from(document.querySelectorAll('video[data-autoplay]'));
   let demoPlayedTracked = false;
+  let scrollBusy = false;
 
   const isVideoInActiveMode = (video) => {
     if (video.closest('.tpl-desktop')) return tplDesktopMq.matches;
@@ -161,6 +204,7 @@
   };
 
   const updatePlayback = () => {
+    if (scrollBusy) return;
     const pageHidden = document.hidden;
     const candidates = [];
 
@@ -387,6 +431,14 @@
   if (typeof mobileMq.addEventListener === 'function') {
     mobileMq.addEventListener('change', syncActiveVideos);
   }
+  window.addEventListener('scroll', () => {
+    if (!mobileMq.matches || scrollBusy) return;
+    scrollBusy = true;
+    setTimeout(() => {
+      scrollBusy = false;
+      syncActiveVideos();
+    }, SCROLL_SETTLE);
+  }, { passive: true });
 
   const startVideoAndWait = (video, maxWaitMs) => {
     return new Promise((resolve) => {
